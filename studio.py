@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs, unquote
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "out" / "studio"
+DATA = downloads.output / "studio"
 DATA.mkdir(parents=True, exist_ok=True)
 URL = "http://127.0.0.1:8765"
 AI = bool(os.getenv("GEMINI_API_KEY") or all(os.getenv("REA_VLM_"+k) for k in ("BASE_URL","API_KEY","MODEL")))
@@ -70,6 +70,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("X-Frame-Options","DENY")
+        self.send_header("Cross-Origin-Resource-Policy","same-origin")
         self.send_header("Cache-Control","no-store")
         self.send_header("Referrer-Policy","no-referrer")
         super().end_headers()
@@ -143,6 +145,12 @@ class Handler(BaseHTTPRequestHandler):
                             raise IOError("Upload interrupted")
                         f.write(chunk)
                         remaining -= len(chunk)
+            # Reject text manifests and other non-video inputs before invoking media tools.
+            with p.open("rb") as f:
+                header = f.read(16)
+            if not (header.startswith((b"\x1aE\xdf\xa3",b"RIFF")) or
+                    header[4:8] in (b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip")):
+                raise ValueError("Unrecognized video container. Use MP4, MOV, WebM, MKV or AVI.")
             save(d,job)
             threading.Thread(target=analyze,args=(d,job,opts),daemon=True).start()
         except Exception as exc:
@@ -154,7 +162,8 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(job)
 
     def do_GET(self):
-        if self.headers.get("Host") != URL[7:]:
+        if (self.headers.get("Host") != URL[7:] or
+            self.headers.get("Sec-Fetch-Site") in ("cross-site","same-site")):
             return self.send_error(403)
         url = urlsplit(self.path)
         path = unquote(url.path)
@@ -189,7 +198,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(416)
         with p.open("rb") as f:
             self.send_response(206 if r else 200)
-            if path != "/":
+            if path == "/":
+                self.send_header("Content-Security-Policy","default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
+            else:
                 self.send_header("Content-Security-Policy","sandbox allow-scripts; default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
             if url.query=="download" and path.startswith("/saved/"):
                 from urllib.parse import quote

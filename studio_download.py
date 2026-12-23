@@ -1,4 +1,6 @@
 """Download individual public videos using the installed yt-dlp and FFmpeg."""
+import os
+import sys
 import json
 import re
 import shutil
@@ -9,7 +11,16 @@ import uuid
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-folder = Path(__file__).resolve().parent / "out" / "downloads"
+root = Path(__file__).resolve().parent
+installed = (root / "runtime.txt").is_file() and (root / "tools").is_dir()
+if installed:
+    os.environ["PATH"] = os.pathsep.join(map(str, (
+        root/"tools", root/"env"/"Scripts", Path(os.environ["SystemRoot"])/"System32",
+        os.environ["SystemRoot"])))
+    for key in ("PYTHONPATH", "PYTHONHOME"):
+        os.environ.pop(key, None)
+output = (root.parent if installed else root) / "out"
+folder = output / "downloads"
 lock = threading.Lock()
 status = {}
 hidden = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -70,7 +81,9 @@ def run(url):
     d = folder/key
     try:
         d.mkdir(parents=True)
-        args = ["yt-dlp","--ignore-config","--no-playlist","--max-downloads","1",
+        private = Path(sys.executable).with_name("yt-dlp.exe")
+        downloader = str(private) if private.is_file() else "yt-dlp"
+        args = [downloader,"--ignore-config","--no-plugin-dirs","--no-playlist","--check-formats","--max-downloads","1",
                 "--match-filters","!is_live & !is_upcoming","--no-wait-for-video",
                 "--js-runtimes","node","--no-simulate","--newline","--progress",
                 "--progress-template","download:PROGRESS %(progress._percent_str)s %(progress._speed_str)s",
@@ -80,7 +93,8 @@ def run(url):
                 "--remux-video","mp4","-o","video.%(ext)s","--",url]
         title = "Video"
         error = "Unavailable. Use a public recording, not a live stream."
-        with subprocess.Popen(args,cwd=d,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+        environment = {k:v for k,v in os.environ.items() if not k.upper().endswith(("_KEY","_TOKEN","_SECRET","_PASSWORD"))}
+        with subprocess.Popen(args,cwd=d,env=environment,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                               creationflags=hidden,text=True,encoding="utf8",errors="replace") as proc:
             for line in proc.stdout:
                 if line.startswith("TITLE "):
@@ -90,6 +104,8 @@ def run(url):
                     status.update(message="Downloading "+line[9:].strip())
                 if line.startswith("ERROR:"):
                     error = line[6:].strip()[:240]
+                    if "HTTP Error 403" in line:
+                        error = "The video host declined this download (HTTP 403). Check the link is public. If you own the video, you can also import the original file."
         p = d/"video.mp4"
         if proc.returncode not in (0,101) or not p.is_file() or not p.stat().st_size:
             raise ValueError(error)

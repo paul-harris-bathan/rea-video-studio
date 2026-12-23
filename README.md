@@ -4,7 +4,19 @@ A Windows app for exploring how a video was made. Open a local file or download 
 
 ![Rea Video Studio showing the video drop area, downloader and analysis options](docs/studio-preview.png)
 
-## Install on Windows
+## Windows 10 and 11 · x64
+
+**[Download Rea Video Studio for Windows](https://github.com/paul-harris-bathan/rea-video-studio/releases/latest/download/ReaVideoStudio-Setup.exe)** · [Release notes and SHA-256](https://github.com/paul-harris-bathan/rea-video-studio/releases/latest)
+
+Open **ReaVideoStudio-Setup.exe** and choose **Install and open**. Setup downloads roughly 350 MB, checks the dependencies, and creates desktop and Start menu shortcuts. Allow 2 GB of free space plus space for your videos. No terminal, Git or administrator account is required. If Studio is already running, choose **Stop Studio** first.
+
+The installer is unsigned. Windows may display an unknown-publisher warning. Download only from this repository. Keep Windows security protections enabled. Compare the file with the published SHA-256 using [Get-FileHash](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash). If the hash differs, discard the file.
+
+Studio installs under %LOCALAPPDATA%\Programs\ReaVideoStudio. It uses a private copy of Python, FFmpeg, Node.js and yt-dlp. The installer fetches tools over HTTPS from upstream releases and installs pinned Python wheels using hashes. Audio and face analysis may download additional models on first use. If ONNX Runtime reports a missing Windows runtime, see [Microsoft Visual C++ Redistributable for x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+
+Open **Rea Video Studio** from the desktop to launch. Choose **Stop Studio** before removing the app through **Settings → Apps**. Setup leaves the **out** folder with your videos and reports in place. [Build instructions and dependencies](installer/README.md)
+
+## Manual installation from source
 
 Install [Git](https://git-scm.com/downloads/win), [uv](https://docs.astral.sh/uv/), and [FFmpeg](https://ffmpeg.org/download.html). Make sure both `ffmpeg` and `ffprobe` are on your PATH. For the downloader, install [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [Node.js](https://nodejs.org/) and make them available on PATH.
 
@@ -20,7 +32,7 @@ uv pip install -e '.[ocr,asr]' --excludes .venv\exclude.txt
 
 The exclusion keeps the headless OpenCV build used by the engine and prevents a second build from overwriting it.
 
-## Start Studio
+## Start Studio from source
 
 Double-click **Start Studio.vbs**. Studio opens at [127.0.0.1:8765](http://127.0.0.1:8765). If Windows Script Host is disabled, run `.\.venv\Scripts\python.exe studio.py` in PowerShell. Use **Stop Studio** to shut down the server. Closing the tab leaves it running.
 
