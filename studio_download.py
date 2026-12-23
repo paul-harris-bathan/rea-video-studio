@@ -50,23 +50,110 @@ def normalize(link):
         return "https://clips.twitch.tv"+path
     raise ValueError("Paste a YouTube video, Short, Twitch clip or recorded broadcast link.")
 
-def video(key):
+settings = output / "download-location.json"
+
+def destination():
+    try:
+        path = Path(json.loads(settings.read_text(encoding="utf8"))["path"])
+    except FileNotFoundError:
+        return folder
+    if not path.is_absolute() or path.drive.startswith("\\"):
+        raise ValueError("Choose a local download folder.")
+    return path
+
+def location(action):
+    if not lock.acquire(False):
+        raise ValueError("Wait for the current download or folder selection to finish.")
+    try:
+        current = destination()
+        if action == "open":
+            if current == folder:
+                current.mkdir(parents=True,exist_ok=True)
+            if not current.is_dir():
+                raise ValueError("Folder unavailable. Choose a different location.")
+            os.startfile(str(current),"explore")
+        elif action in ("choose","reset"):
+            selected = folder
+            if action == "choose":
+                # Keep the Windows dialog on its own UI thread in a short-lived process.
+                picker = """import sys,json,tkinter as tk
+from tkinter import filedialog
+w=tk.Tk()
+w.withdraw()
+w.attributes('-topmost',True)
+print(json.dumps(filedialog.askdirectory(parent=w,title='Choose where to save videos',initialdir=sys.argv[1],mustexist=True)))
+w.destroy()"""
+                result = subprocess.run([sys.executable,"-I","-c",picker,str(current if current.is_dir() else Path.home())],
+                    capture_output=True,creationflags=hidden,check=True)
+                chosen = json.loads(result.stdout)
+                if not chosen:
+                    return str(current)
+                selected = Path(chosen).resolve()
+                if selected.drive.startswith("\\") or not selected.is_dir() or (installed and selected.is_relative_to(root)):
+                    raise ValueError("Choose a local folder outside the installed application.")
+            selected.mkdir(parents=True,exist_ok=True)
+            import tempfile
+            with tempfile.TemporaryFile(dir=selected):
+                pass
+            output.mkdir(parents=True,exist_ok=True)
+            tmp = settings.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"path":str(selected)}),encoding="utf8")
+            tmp.replace(settings)
+            status.clear()
+        return str(destination())
+    finally:
+        lock.release()
+
+def info(key):
     if not re.fullmatch("[0-9a-f]{32}",key):
         raise ValueError("Invalid download")
-    d = folder/key
-    if not (d/"info.json").is_file():
-        raise ValueError("Download unavailable")
-    return d/"video.mp4"
+    try:
+        item = json.loads((folder/key/"info.json").read_bytes())
+        if item["id"] != key:
+            raise ValueError("Incorrect download ID")
+        return item
+    except (OSError,KeyError,ValueError) as exc:
+        raise ValueError("Download unavailable") from exc
+
+def video(key):
+    item = info(key)
+    path = Path(item.get("file",folder/key/"video.mp4"))
+    if not path.is_absolute() or path.drive.startswith("\\") or path.suffix.lower()!=".mp4" or path.is_symlink():
+        raise ValueError("Invalid video path")
+    return path
 
 def listing():
     items = []
     for f in folder.glob("*/info.json"):
         try:
-            if f.with_name("video.mp4").is_file():
-                items.append(json.loads(f.read_bytes()))
-        except (OSError,ValueError):
+            if video(f.parent.name).is_file():
+                item = info(f.parent.name)
+                items.append({k:item[k] for k in ("id","name","time","size")})
+        except (OSError,ValueError,KeyError,TypeError):
             pass
-    return dict(current=status.copy(), items=sorted(items,key=lambda x:x["time"],reverse=True))
+    return dict(current=status.copy(),location=str(destination()),default=destination()==folder,
+                items=sorted(items,key=lambda x:x["time"],reverse=True))
+
+def save_video(src,title,target):
+    # Exclusive creation prevents a repeated title from replacing an existing video.
+    stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]',"_",title)[:104].strip(" .") or "Video"
+    if Path(stem+".mp4").is_reserved():
+        stem = "_"+stem
+    for n in range(1,10001):
+        path = target/(stem+("" if n==1 else " ("+str(n)+")")+".mp4")
+        try:
+            stream = path.open("xb")
+        except FileExistsError:
+            continue
+        try:
+            with stream,src.open("rb") as data:
+                shutil.copyfileobj(data,stream,1024*1024)
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+        src.unlink()
+        return path
+    raise ValueError("Too many matching filenames. Choose another folder.")
 
 def start(link):
     url = normalize(link)
@@ -81,6 +168,9 @@ def run(url):
     d = folder/key
     try:
         d.mkdir(parents=True)
+        target = destination()
+        if not target.is_dir():
+            raise ValueError("Download folder unavailable. Choose a different folder.")
         private = Path(sys.executable).with_name("yt-dlp.exe")
         downloader = str(private) if private.is_file() else "yt-dlp"
         args = [downloader,"--ignore-config","--no-plugin-dirs","--no-playlist","--check-formats","--max-downloads","1",
@@ -114,9 +204,10 @@ def run(url):
             capture_output=True,creationflags=hidden)
         if b"video" not in check.stdout:
             raise ValueError("The download did not contain playable video.")
-        item = dict(id=key,name=title+".mp4",size=p.stat().st_size,time=time.time())
+        p = save_video(p,title,target)
+        item = dict(id=key,name=p.name,file=str(p),size=p.stat().st_size,time=time.time())
         (d/"info.json").write_text(json.dumps(item),encoding="utf8")
-        status.update(message="Saved in out\\downloads",id=key,busy=False)
+        status.update(message="Saved "+p.name,id=key,busy=False)
     except Exception as exc:
         status.update(message=str(exc),busy=False)
         if d.is_dir() and d.parent==folder and not (d/"info.json").exists():

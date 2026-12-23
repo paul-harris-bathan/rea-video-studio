@@ -44,9 +44,13 @@ Only download videos you have permission to save. Availability and formats depen
 
 ## Privacy and storage
 
-Studio saves downloads in `out/downloads` and analysis files, including source videos, in `out/studio`. Both folders are ignored by Git. Remove individual run folders to clear their history and free space.
+Choose **Open Downloads Folder** to open File Explorer or **Change folder** to select a local folder for future MP4s. Studio remembers your selection. **Use default folder** switches back to `out/downloads`. Existing downloads stay where they are and remain in the library. **Save MP4** saves a separate copy using your browser settings.
 
-AI shot prompts are optional. Before launching, set `GEMINI_API_KEY` or all three of `REA_VLM_BASE_URL`, `REA_VLM_API_KEY` and `REA_VLM_MODEL` in your environment. Enabling AI sends media to your configured provider and may incur charges. Keep credentials out of source files.
+Studio keeps its download index and analysis copies in `out`, which Git ignores. Your custom folder is separate, so avoid saving private media in a tracked project folder.
+
+For an AI prompt, select your video, turn on **AI shot prompts**, enter a [Gemini API key](https://aistudio.google.com/apikey) in Studio and confirm the upload. The key field is for one analysis. Click a shot on the timeline and choose **Copy prompt** when a prompt is available. No key is needed for local analysis.
+
+Alternatively, before launching, set `GEMINI_API_KEY` or all three of `REA_VLM_BASE_URL`, `REA_VLM_API_KEY` and `REA_VLM_MODEL` in your environment. Enabling AI sends media to your configured provider and may incur charges. Keep credentials out of source files.
 
 ## Credits and license
 

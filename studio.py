@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 DATA = downloads.output / "studio"
 DATA.mkdir(parents=True, exist_ok=True)
 URL = "http://127.0.0.1:8765"
-AI = bool(os.getenv("GEMINI_API_KEY") or all(os.getenv("REA_VLM_"+k) for k in ("BASE_URL","API_KEY","MODEL")))
+AI = bool(os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY") or all(os.getenv("REA_VLM_"+k) for k in ("BASE_URL","API_KEY","MODEL")))
 lock = threading.Lock()
 active = None
 
@@ -25,7 +25,7 @@ def save(d, job):
     tmp.write_text(json.dumps(job), encoding="utf8")
     tmp.replace(d / "job.json")
 
-def analyze(d, job, options):
+def analyze(d, job, options, key=""):
     global active
     try:
         args = [sys.executable, "-X", "utf8", "-m", "rea_video", "decompose",
@@ -35,9 +35,12 @@ def analyze(d, job, options):
             args.extend(["--no-asr","--no-stems","--no-speakers"])
         if options.get("ocr") != ["1"]:
             args.append("--no-ocr")
+        environment = {**os.environ,"PYTHONUNBUFFERED":"1","PYTHONUTF8":"1"}
+        if key:
+            environment["GEMINI_API_KEY"] = key
         with (d / "run.log").open("wb") as log:
             proc = subprocess.run(args, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-                                  env={**os.environ,"PYTHONUNBUFFERED":"1","PYTHONUTF8":"1"})
+                                  env=environment)
         if proc.returncode or not (d / "result/report.html").exists():
             raise RuntimeError((d/"run.log").read_text("utf8",errors="replace")[-500:] or "Analysis failed")
         job["state"] = "Complete"
@@ -87,10 +90,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         global active
         url = urlsplit(self.path)
-        if (url.path not in ("/analyze","/download","/stop") or self.headers.get("Origin") != URL or
+        if (url.path not in ("/analyze","/download","/stop","/folder/open","/folder/choose","/folder/reset") or self.headers.get("Origin") != URL or
             self.headers.get("Host") != URL[7:] or self.headers.get("X-Studio") != "1"):
             return self.send_error(403)
         opts = parse_qs(url.query)
+        if url.path.startswith("/folder/"):
+            try:
+                return self.respond({"location":downloads.location(url.path.split("/")[-1])})
+            except (ValueError,OSError,subprocess.SubprocessError) as exc:
+                return self.respond({"error":str(exc) if isinstance(exc,ValueError) else "Could not access this folder. Choose a writable local folder."},400)
         if url.path == "/stop":
             if lock.locked() or downloads.lock.locked():
                 return self.respond({"error":"Wait for active tasks to finish."},409)
@@ -118,18 +126,21 @@ class Handler(BaseHTTPRequestHandler):
         ext = Path(name).suffix.lower()
         size = self.headers.get("Content-Length","")
         if source:
-            name, ext, size = load(source.parent/"info.json")["name"], ".mp4", str(source.stat().st_size)
+            name, ext, size = downloads.info(opts["saved"][0])["name"], ".mp4", str(source.stat().st_size)
         if ext not in {".mp4",".mov",".m4v",".webm",".mkv",".avi"} or not size.isdigit() or not int(size):
             return self.respond({"error":"Choose a supported, nonempty video."},400)
+        key = ""
         if opts.get("ai")==["1"] and not AI:
-            return self.respond({"error":"No AI provider configured."},400)
+            key = self.headers.get("X-Gemini-Key","").strip()
+            if not re.fullmatch(r"[A-Za-z0-9_-]{16,256}",key):
+                return self.respond({"error":"Enter a valid Gemini API key for this analysis."},400)
         if not lock.acquire(False):
             return self.respond({"error":"Another analysis is running."},409)
         try:
             active = uuid.uuid4().hex
             d = DATA/active
             d.mkdir()
-            job = dict(id=active,name=name,file="source"+ext,time=time.time(),state="Running")
+            job = dict(id=active,name=name,file="source"+ext,time=time.time(),state="Running",ai=opts.get("ai")==["1"])
             p = d/job["file"]
             if source:
                 try:
@@ -152,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
                     header[4:8] in (b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip")):
                 raise ValueError("Unrecognized video container. Use MP4, MOV, WebM, MKV or AVI.")
             save(d,job)
-            threading.Thread(target=analyze,args=(d,job,opts),daemon=True).start()
+            threading.Thread(target=analyze,args=(d,job,opts,key),daemon=True).start()
         except Exception as exc:
             active = None
             lock.release()
@@ -204,7 +215,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Security-Policy","sandbox allow-scripts; default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
             if url.query=="download" and path.startswith("/saved/"):
                 from urllib.parse import quote
-                name = load(p.parent/"info.json")["name"]
+                name = downloads.info(path[7:])["name"]
                 self.send_header("Content-Disposition","attachment; filename*=UTF-8''"+quote(name,safe=""))
             elif url.query=="download":
                 self.send_header("Content-Disposition",'attachment; filename="'+p.name+'"')

@@ -66,6 +66,15 @@ form{display:flex;gap:8px;margin-top:14px}form input{border:1px solid #c4beb2;fo
 #notice{display:block}#notice:empty{display:none}
 @media(max-width:850px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}#left{display:contents}#historySection{order:3;margin-top:4px}#stage{min-height:326px;aspect-ratio:auto}nav{font-size:20px}nav small{display:none}#stop{margin-left:auto}main{padding-top:20px}#title{font-size:30px}aside{padding:18px}#drop{padding:10px}#drop h2{font-size:24px}#drop svg{height:80px}#history button{flex-wrap:wrap}#history span{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#location,#feedback{overflow-wrap:anywhere}
+#location{display:block;margin:9px 0;color:#585246;font-size:13px}
+#folderTools{margin-top:15px;border-top:1px solid var(--border);padding-top:12px}
+#folderTools button{min-height:40px;font-size:13px;padding:8px 10px}
+#folderTools .row{justify-content:flex-start;flex-wrap:wrap;gap:6px}
+#folderTools #resetFolder{padding:2px;border:none;font-weight:500;color:var(--clay);text-decoration:underline}
+#keyBox{padding:4px 0 12px}#keyBox a{display:inline;background:none;border:none;color:var(--clay);padding:0;text-decoration:underline}
+#gemini{display:block;font:inherit;width:100%;padding:10px;border:1px solid #ada699;border-radius:8px;margin-bottom:7px}
+#promptNote{color:var(--clay);margin:6px 0}
 </style>
 <header><nav><img width="38" height="38" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iY2xheSIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNlNDhiNjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiNTQ3MjkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIzMSIgZmlsbD0idXJsKCNjbGF5KSIvPgo8cGF0aCBkPSJNMzEgMTA0VjI0aDQwYzE5IDAgMzEgMTEgMzEgMjggMCAxMy03IDIzLTIwIDI3bDIzIDI1SDc4TDUzIDc0djMwWiIgZmlsbD0iI2ZmZjhlOSIvPgo8cGF0aCBkPSJNNTQgMzhRNTEgMzYgNTEgNDB2MjVxMCA0IDQgMmwyMy0xMnE0LTIgMC01WiIgZmlsbD0iI2JmNTEyZiIvPgo8L3N2Zz4="><div>Rea Video <span>Studio</span></div><small>Running locally</small><button id="stop">Stop Studio</button></nav></header>
 <main>
@@ -85,30 +94,39 @@ form{display:flex;gap:8px;margin-top:14px}form input{border:1px solid #c4beb2;fo
 <video id="video" controls playsinline hidden></video><p id="previewError" hidden>Preview unavailable in this browser. You can still analyze the file.</p>
 </section>
 <section id="historySection"><div class="row"><h2>Analysis history</h2><small id="count"></small></div><div id="history"></div>
-<p>Videos and reports stay in <code>out\studio</code> until you remove the run folders.</p>
+<p>Analysis copies and reports stay in <code>out\studio</code>. Changing folders only affects new downloads.</p>
 </section></div>
 <div id="side"><aside id="downloader">
 <h2><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Video downloader</h2>
 <p id="sites">YouTube videos &amp; Shorts, Twitch clips &amp; VODs</p>
 <form id="download"><input id="link" type="url" required maxlength="2048" placeholder="Paste a video link" aria-label="Video URL" aria-describedby="sites feedback"><button id="fetch">Download</button></form>
+<div id="folderTools">
+<div class="row"><button id="openFolder">Open Downloads Folder</button><button id="chooseFolder">Change folder</button></div>
+<small id="location" aria-live="polite"></small>
+<button id="resetFolder" hidden>Use default folder</button></div>
 <small role="status" id="feedback"></small><div id="library"></div></aside>
 <aside id="settings"><h2>Analysis settings</h2>
 <label><div>Read on-screen text<small>Detect titles and subtitles</small></div><input type="checkbox" id="ocr" checked></label>
 <label><div>Audio &amp; speech<small>Separate tracks and transcribe speech</small></div><input type="checkbox" id="audio"></label>
-<label><div>AI shot prompts<small id="aiHelp">Requires a configured AI provider</small></div><input type="checkbox" id="ai" disabled></label>
+<label><div>AI shot prompts<small id="aiHelp">Generate prompts with Gemini</small></div><input type="checkbox" id="ai" disabled></label>
+<div hidden id="keyBox"><input type="password" id="gemini" aria-label="Gemini API key" autocomplete="off" spellcheck="false" placeholder="Gemini API key for this run">
+<small>Studio uses your key for this analysis only. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a key</a></small></div>
 <button class="primary" disabled id="go">Analyze video &nbsp; →</button><small id="notice"></small>
 </aside>
 <aside hidden id="status"><h2 id="state"></h2><progress id="progress"></progress><p id="message" aria-live="polite"></p><p id="error"></p>
 <div class="actions" id="links"></div></aside></div>
 </div>
-<section hidden class="panel" id="shots"><h2>Shot timeline</h2><div id="timeline"></div><h3 id="shotTitle"></h3><p id="details"></p><button id="copy">Copy prompt</button></section>
+<section hidden class="panel" id="shots"><h2>Shot timeline</h2><p id="promptNote" role="status"></p><div id="timeline"></div><h3 id="shotTitle"></h3><p id="details"></p><button id="copy">Copy prompt</button></section>
 </main>
 <script>
 const $=id=>document.getElementById(id), v=$('video'), drop=$('drop');
+let configured=false;
 let file, blob, current, busy=false, sending=false, shown='', promptText='', runs=[];
 function show(id,yes){$(id).hidden=!yes}
 function txt(id,s){$(id).textContent=s}
 function update(){
+ show('keyBox',$('ai').checked&&!configured);
+ if(!$('ai').checked)$('gemini').value='';
  $('go').disabled=!file||busy||sending;
  txt('notice',busy?'Another analysis is in progress.':[$('audio').checked?'First use downloads audio models.':'',$('ai').checked?'Media goes to your AI provider. Charges may apply.':''].join(' ').trim())
 }
@@ -137,16 +155,22 @@ document.ondragleave=()=>drop.classList.remove('over');
 document.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)select(e.dataTransfer.files[0])};
 $('audio').onchange=$('ai').onchange=update;
 $('go').onclick=async()=>{
+ const headers={'X-Studio':'1'};
+ if($('ai').checked&&!configured){
+ const key=$('gemini').value.trim();
+ if(!/^[A-Za-z0-9_-]{16,256}$/.test(key)){txt('notice','Enter your Gemini API key or turn off AI shot prompts.');$('gemini').focus();return}
+ headers['X-Gemini-Key']=key
+ }
  if($('ai').checked&&!confirm('Send media to your AI provider for this analysis? Provider fees may apply.'))return;
  sending=true;update();txt('go','Saving video…');$('reset').disabled=true;
  try{
  const opts=new URLSearchParams(file.id?{saved:file.id}:{name:file.name});
  for(const k of ['ocr','audio','ai']) opts.set(k,+$(k).checked);
- const r=await fetch('/analyze?'+opts,{method:'POST',body:file.id?null:file,headers:{'X-Studio':'1'}});
+ const r=await fetch('/analyze?'+opts,{method:'POST',body:file.id?null:file,headers});
  const j=await r.json();if(!r.ok)throw Error(j.error);
  openJob(j);
  }catch(e){alert(e.message)}
- finally{sending=false;$('reset').disabled=false;txt('go','Analyze video →');refresh()}
+ finally{$('gemini').value='';sending=false;$('reset').disabled=false;txt('go','Analyze video →');refresh()}
 };
 function openJob(j){
  current=j.id;file=null;mode(true);preview('/files/'+j.id+'/'+j.file);
@@ -158,9 +182,9 @@ function render(j){
  const stage={local:'Reading frames and detecting shots',survey:'Surveying video',cut_check:'Checking cuts',look:'Reviewing shots',finish:'Writing report'};
  txt('message',running?(stage[p.step]||'Preparing video')+(p.total?' · '+p.done+' / '+p.total:'')+' · '+Math.max(0,Math.floor(Date.now()/1000-j.time))+'s':'');
  txt('error',j.error||'');
- if(j.state==='Complete'&&shown!==j.id){shown=j.id;results(j.id)}
+ if(j.state==='Complete'&&shown!==j.id){shown=j.id;results(j.id,j.ai)}
 }
-async function results(id){
+async function results(id,requested){
  const base='/files/'+id+'/result/';
  const b=await (await fetch(base+'breakdown.json')).json();
  if(current!==id)return;
@@ -177,8 +201,9 @@ async function results(id){
  function focusShot(){
  for(const el of line.children)el.classList.toggle('active',el===btn);
  txt('shotTitle','Shot '+(i+1)+' · '+s.duration.toFixed(2)+'s · '+s.verdict);
- const r=s.vlm?.replication||{};
+ const r={...s.vlm?.replication,...s.review?.replication};
  promptText=r.video_prompt_en||r.video_prompt||s.replication?.video_prompt_en||'';
+ txt('promptNote',promptText?'AI shot prompt':requested?'No prompt returned for this shot. Check your provider key and quota.':'');
  txt('details',promptText||s.replication?.note||'See report for shot details.');
  show('copy',!!promptText);txt('copy','Copy prompt')
  }
@@ -189,7 +214,7 @@ $('copy').onclick=async()=>{await navigator.clipboard.writeText(promptText);txt(
 async function refresh(){
  try{
  const data=await (await fetch('/jobs')).json();
- busy=data.busy;$('ai').disabled=!data.ai;if(data.ai)txt('aiHelp','Use your configured provider');
+ busy=data.busy;configured=data.ai;$('ai').disabled=false;txt('aiHelp',data.ai?'Use your configured provider':'Generate prompts with Gemini');
  runs=data.jobs;update();
  const list=$('history');list.replaceChildren();txt('count',runs.length+' saved');
  if(!runs.length){let p=document.createElement('p');p.className='empty';p.textContent='Your first analysis will appear here.';list.append(p)}
@@ -211,7 +236,9 @@ async function post(path,body){
 async function downloads(){
  clearTimeout(timer);
  try{
- const {items,current}=await (await fetch('/downloads')).json();
+ const {items,current,location,default:isDefault}=await (await fetch('/downloads')).json();
+ txt('location','Save to · '+location);show('resetFolder',!isDefault);
+ $('chooseFolder').disabled=$('resetFolder').disabled=!!current.busy;
  txt('feedback',current.message||'');$('fetch').disabled=!!current.busy;
  txt('fetch',current.busy?'Working…':'Download');
  if(current.busy)timer=setTimeout(downloads,1000);
@@ -226,6 +253,15 @@ async function downloads(){
  box.append(name,use,save);$('library').append(box)
  }
  }catch(e){txt('feedback','Connection lost. Reopen Studio.')}
+}
+for(const [id,action] of [['openFolder','open'],['chooseFolder','choose'],['resetFolder','reset']]){
+ $(id).onclick=async()=>{
+ const buttons=[...document.querySelectorAll('#folderTools button')];
+ buttons.forEach(b=>b.disabled=true);
+ if(action==='choose')txt('feedback','Select a folder in the Windows dialog.');
+ try{await post('/folder/'+action);buttons.forEach(b=>b.disabled=false);await downloads()}
+ catch(e){buttons.forEach(b=>b.disabled=false);txt('feedback',e.message)}
+ }
 }
 $('download').onsubmit=async e=>{
  e.preventDefault();$('fetch').disabled=true;

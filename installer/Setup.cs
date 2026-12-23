@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 [assembly: AssemblyTitle("Rea Video Studio Setup")]
 [assembly: AssemblyProduct("Rea Video Studio")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 class Setup : Form {
     const string NameText = "Rea Video Studio";
@@ -131,7 +131,7 @@ class Setup : Form {
         string file=Path.Combine(cache,name);
         if(File.Exists(file) && Hash(file)==digest) return file;
         using(var client=new WebClient()){
-            client.Headers[HttpRequestHeader.UserAgent]="ReaVideoStudio-Setup/1.0";
+            client.Headers[HttpRequestHeader.UserAgent]="ReaVideoStudio-Setup/1.1";
             client.DownloadFile(url,file+".partial");
         }
         if(Hash(file+".partial")!=digest) throw new Exception("Integrity check failed for "+name+". Setup stopped.");
@@ -189,10 +189,10 @@ class Setup : Form {
         foreach(string file in new[]{"ffmpeg.exe","ffprobe.exe","node.exe"}) Run(Path.Combine(tools,file),file=="node.exe"?"--version":"-version");
         Run(Path.Combine(app,@"env\Scripts\yt-dlp.exe"),"--version");
         File.Copy(Application.ExecutablePath,exe,true);
-        File.WriteAllText(Path.Combine(home,"installed.txt"),"1.0.0");
+        File.WriteAllText(Path.Combine(home,"installed.txt"),"1.1.0");
         Shortcut(false);
         if(!test) using(var k=Registry.CurrentUser.CreateSubKey(RegistryKeyName)){
-            k.SetValue("DisplayName",NameText); k.SetValue("DisplayVersion","1.0.0"); k.SetValue("DisplayIcon",exe);
+            k.SetValue("DisplayName",NameText); k.SetValue("DisplayVersion","1.1.0"); k.SetValue("DisplayIcon",exe);
             k.SetValue("InstallLocation",home); k.SetValue("UninstallString",Quote(exe)+" /uninstall");
         }
         foreach(var n in new[]{"uv.exe","uv.zip","ffmpeg.zip","node.exe"}) File.Delete(Path.Combine(cache,n));
