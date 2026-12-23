@@ -1,3 +1,50 @@
+# Rea Video Studio
+
+A Windows app for exploring how a video was made. Open a local file or download a public video, inspect the shots on a timeline, and export a storyboard or report. Studio runs in your browser on your own computer.
+
+![Rea Video Studio showing the video drop area, downloader and analysis options](docs/studio-preview.png)
+
+## Install on Windows
+
+Install [Git](https://git-scm.com/downloads/win), [uv](https://docs.astral.sh/uv/), and [FFmpeg](https://ffmpeg.org/download.html). Make sure both `ffmpeg` and `ffprobe` are on your PATH. For the downloader, install [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [Node.js](https://nodejs.org/) and make them available on PATH.
+
+Open PowerShell in the folder where you want to keep the project and run the following commands.
+
+```powershell
+git clone https://github.com/paul-harris-bathan/rea-video-studio.git
+cd rea-video-studio
+uv venv --python 3.12 .venv
+'opencv-python' | Set-Content -Encoding ascii .venv\exclude.txt
+uv pip install -e '.[ocr,asr]' --excludes .venv\exclude.txt
+```
+
+The exclusion keeps the headless OpenCV build used by the engine and prevents a second build from overwriting it.
+
+## Start Studio
+
+Double-click **Start Studio.vbs**. Studio opens at [127.0.0.1:8765](http://127.0.0.1:8765). If Windows Script Host is disabled, run `.\.venv\Scripts\python.exe studio.py` in PowerShell. Use **Stop Studio** to shut down the server. Closing the tab leaves it running.
+
+1. Drop a video onto the page or choose a file. For a public YouTube video, Short, Twitch clip or recorded broadcast, paste its link and choose **Download**, then **Use for analysis**.
+2. Choose whether to read on-screen text or separate audio and transcribe speech. Some models download on first use.
+3. Select **Analyze video**. Click a shot to seek to it, open the report, or save the storyboard, Markdown report or JSON data.
+
+Only download videos you have permission to save. Availability and formats depend on the source platform. Live streams and playlists are excluded.
+
+## Privacy and storage
+
+Studio saves downloads in `out/downloads` and analysis files, including source videos, in `out/studio`. Both folders are ignored by Git. Remove individual run folders to clear their history and free space.
+
+AI shot prompts are optional. Before launching, set `GEMINI_API_KEY` or all three of `REA_VLM_BASE_URL`, `REA_VLM_API_KEY` and `REA_VLM_MODEL` in your environment. Enabling AI sends media to your configured provider and may incur charges. Keep credentials out of source files.
+
+## Credits and license
+
+Studio adds the browser interface, Windows launcher, downloader and custom branding to [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video). The original engine and documentation are retained below. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for Apache 2.0 licensing and attribution.
+
+---
+
+## Original rea-video documentation
+
+
 <div align="center">
 
 <picture>

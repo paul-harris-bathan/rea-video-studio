@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rea Video Studio</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iY2xheSIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNlNDhiNjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiNTQ3MjkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIzMSIgZmlsbD0idXJsKCNjbGF5KSIvPgo8cGF0aCBkPSJNMzEgMTA0VjI0aDQwYzE5IDAgMzEgMTEgMzEgMjggMCAxMy03IDIzLTIwIDI3bDIzIDI1SDc4TDUzIDc0djMwWiIgZmlsbD0iI2ZmZjhlOSIvPgo8cGF0aCBkPSJNNTQgMzhRNTEgMzYgNTEgNDB2MjVxMCA0IDQgMmwyMy0xMnE0LTIgMC01WiIgZmlsbD0iI2JmNTEyZiIvPgo8L3N2Zz4=">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101014;color:#f7f6fa;font:15px/1.5 "Segoe UI",sans-serif;color-scheme:dark}
+header{border-bottom:1px solid #2b2b33;background:#15151a}main,nav{width:min(1120px,92%);margin:auto}
+nav,.row,label,.actions{display:flex;align-items:center;gap:12px}nav{height:74px;font-size:21px;font-weight:650;letter-spacing:-.7px}nav span{color:#b69aff}
+small,.muted,p{color:#aaa9b7;font-size:14px;margin:0}nav small{margin-left:auto;letter-spacing:0;font-weight:400}nav small:before{content:"";display:inline-block;width:7px;height:7px;background:#65dfbb;border-radius:50%;margin-right:9px}
+main{padding:40px 0 70px}.row{justify-content:space-between}h1,h2,h3{margin:0;letter-spacing:-.04em}h1{font-size:clamp(27px,4vw,38px);font-weight:600;overflow-wrap:anywhere;line-height:1.25}h2{font-size:21px;font-weight:600}h3{font-size:16px}#sub{margin-top:7px}
+.grid{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(310px,1fr);gap:22px;margin:28px 0 32px}
+aside,#stage,.panel{background:#1a1a21;border:1px solid #303039;border-radius:18px;overflow:hidden}aside,.panel{padding:24px}
+#stage{padding:12px;display:grid;min-height:408px;position:relative}#drop{border:1px dashed #645580;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:22px;background:radial-gradient(ellipse at 50% 40%,#412f654f,transparent 70%),radial-gradient(#ffffff0f 1px,transparent 1px) 0 0/17px 17px,#17161e}
+#drop.over{background:#362b50;border-color:#b196ff}#drop h2{font-size:24px;margin:14px 0 5px}
+button,a{font:600 14px "Segoe UI",sans-serif;color:white;border:1px solid #41414e;border-radius:9px;cursor:pointer;padding:11px 17px;background:#292933;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px}button:hover,a:hover{filter:brightness(1.18)}button:disabled{opacity:.48;cursor:default;filter:none}#choose{margin-top:23px}
+.primary{background:#cf7050;color:#1b1030;border:none;padding:14px;font-size:15px;width:100%}
+label{justify-content:space-between;padding:17px 0;border-top:1px solid #303039;cursor:pointer;font-weight:600}aside h2{margin-bottom:15px}label small{display:block;font-weight:400;font-size:13px;margin-top:2px}input[type=checkbox]{appearance:none;border-radius:20px;min-width:37px;height:22px;background:#464550;margin:0;cursor:pointer}input:checked{background:#b499ff}input:before{display:block;content:"";width:16px;height:16px;margin:3px;background:white;border-radius:50%}input:checked:before{transform:translateX(15px);background:#201631}input:disabled{opacity:.45}
+#go{margin-top:10px}video{width:100%;height:100%;position:absolute;inset:0;background:black}#previewError{position:absolute;top:10%;background:#191921ed;padding:14px;left:5%;right:5%}
+#history{margin-top:14px}#history button{width:100%;justify-content:space-between;margin-bottom:7px;text-align:left}#history span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#history small{flex-shrink:0}.empty{border-top:1px solid #34343c;padding:20px 0}
+.actions{flex-wrap:wrap;margin-top:22px}#timeline{display:flex;gap:10px;overflow:auto;padding:16px 0}#timeline button{flex-direction:column;align-items:flex-start;padding:7px;min-width:146px}#timeline img{width:132px;height:75px;object-fit:contain;background:black;border-radius:5px}button.active{border-color:#bf9bff;background:#39304d}#details{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 16px}.panel{margin-bottom:28px}progress{width:100%;accent-color:#b69aff;margin:18px 0}#error{color:#ffb0a6;overflow-wrap:anywhere}#notice{margin:14px 0 0}#notice:empty{display:none}
+[hidden]{display:none!important}@media(max-width:800px){.grid{grid-template-columns:1fr}#stage{min-height:330px}main{padding-top:25px}#history small{font-size:11px}nav{font-size:18px}.row button{flex-shrink:0}}
+
+:root{color-scheme:light;--ink:#292720;--muted:#666158;--border:#dedbd1;--clay:#a94729;--cream:#faf9f5}
+body{background:var(--cream);color:var(--ink);font-family:"Segoe UI",sans-serif}
+header{background:var(--cream);border-color:var(--border)}
+main,nav{width:min(1190px,92%)}nav{height:72px;gap:10px}
+nav span{color:var(--clay)}nav small:before{background:#578260}small,p,.muted{color:var(--muted)}
+h1,h2,nav{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em}
+h1{font-size:clamp(34px,4vw,46px)}h2{font-size:24px}nav{font-size:24px}
+main{padding-top:30px}
+aside,.panel,#stage{background:#fffefa;border-color:var(--border);border-radius:16px;box-shadow:0 2px 4px #39291206}
+.grid{grid-template-columns:minmax(0,1.85fr) minmax(355px,1fr);gap:24px;margin-top:24px}
+#side{display:flex;flex-direction:column;gap:16px;min-width:0}
+#stage{min-height:366px;align-self:start;aspect-ratio:1.78;width:100%;padding:10px}
+#drop{background:radial-gradient(#c6b9a952 .85px,transparent 1px) 0 0/16px 16px,#f6f4ed;border:1px dashed #bcb4a4}
+#drop.over{background:#f6e2d5;border-color:var(--clay)}
+#drop h2{font-size:28px;margin-top:8px}
+button,a{background:#fffefa;border:1px solid #d2cec3;color:var(--ink);min-height:44px;transition:background .16s,border-color .16s}
+button:hover,a:hover{filter:none;background:#f1eee5;border-color:#b6afa1}
+button:disabled{opacity:1;color:#716b62;background:#ece9e1;border-color:transparent}
+#choose,.primary{background:var(--clay);color:white;border:none}
+#choose:hover,.primary:hover{background:#8d391e}
+#go:disabled{background:#ece9e1;color:#716b62}
+#choose{margin-top:20px;padding:12px 24px}
+label,.empty{border-color:var(--border)}label{padding:12px 0}
+aside{padding:20px 22px}aside h2{margin-bottom:10px}
+input[type=checkbox]{background:#88837b}input:checked{background:#b54e2c}input:checked:before{background:white}
+input:disabled{opacity:.5}#previewError{color:white}
+#timeline button.active{background:#f7e2d6;border-color:#b74a2a}
+#history button{background:#fffefa}#history button:hover{background:#f4eee5}
+progress{accent-color:var(--clay)}#error{color:#922e14}
+#downloader h2{display:flex;align-items:center;gap:9px;margin:0 0 3px}
+#downloader svg{color:var(--clay)}
+form{display:flex;gap:8px;margin-top:14px}form input{border:1px solid #c4beb2;font:15px "Segoe UI";padding:10px 12px;border-radius:9px;min-width:0;flex:1;background:white;color:var(--ink)}
+#fetch{background:#32302a;color:white;border:0;padding:0 15px}#fetch:hover{background:#504d43}
+#fetch:disabled{background:#716b62}#feedback{display:block;color:#923a20;overflow-wrap:anywhere;margin-top:8px}
+#feedback:empty{margin:0}
+#library{max-height:194px;overflow:auto}
+.saved{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.saved div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;margin-bottom:8px}
+.saved a,.saved button{padding:8px 12px;margin-right:8px}
+#stop{padding:8px 12px;font-size:13px;background:transparent;border-color:transparent;color:var(--muted)}
+#stop:hover{background:#f5e5db;color:var(--clay)}
+:focus-visible{outline:3px solid #965037;outline-offset:3px}
+#left{min-width:0}#historySection{margin-top:24px}
+#historySection h2{font-size:23px}#historySection>p{font-size:13px}
+#notice{display:block}#notice:empty{display:none}
+@media(max-width:850px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}#left{display:contents}#historySection{order:3;margin-top:4px}#stage{min-height:326px;aspect-ratio:auto}nav{font-size:20px}nav small{display:none}#stop{margin-left:auto}main{padding-top:20px}#title{font-size:30px}aside{padding:18px}#drop{padding:10px}#drop h2{font-size:24px}#drop svg{height:80px}#history button{flex-wrap:wrap}#history span{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><nav><img width="38" height="38" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iY2xheSIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNlNDhiNjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiNTQ3MjkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIzMSIgZmlsbD0idXJsKCNjbGF5KSIvPgo8cGF0aCBkPSJNMzEgMTA0VjI0aDQwYzE5IDAgMzEgMTEgMzEgMjggMCAxMy03IDIzLTIwIDI3bDIzIDI1SDc4TDUzIDc0djMwWiIgZmlsbD0iI2ZmZjhlOSIvPgo8cGF0aCBkPSJNNTQgMzhRNTEgMzYgNTEgNDB2MjVxMCA0IDQgMmwyMy0xMnE0LTIgMC01WiIgZmlsbD0iI2JmNTEyZiIvPgo8L3N2Zz4="><div>Rea Video <span>Studio</span></div><small>Running locally</small><button id="stop">Stop Studio</button></nav></header>
+<main>
+<div class="row"><h1 id="title">Video analysis</h1><button id="reset" hidden>＋ New analysis</button></div>
+<p id="sub">Break down a video into shots, camera moves and production techniques.</p>
+<div class="grid">
+<div id="left"><section id="stage">
+<div id="drop">
+<svg width="138" height="102" viewBox="0 0 150 110" fill="none" aria-hidden="true">
+<g stroke="#593929" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-12 75 50)"><rect x="20" y="17" width="95" height="68" rx="7" fill="#fffaf0"/><path d="M26 26h82M26 76h82" stroke-dasharray="6 6" stroke-width="4"/></g>
+<g transform="rotate(6 85 57)"><rect x="36" y="27" width="94" height="65" rx="7" fill="#d98460"/><path d="M42 36h82M42 83h82" stroke-dasharray="6 6" stroke-width="4"/><path d="M77 47v24l20-12z" fill="#fffaf0"/></g>
+<path d="M119 15l4-10m4 15 10-7m-5 13 11-1M17 89l-8 5m16 1-3 9"/></g></svg>
+<h2>Drop a video here</h2><p>MP4, MOV, M4V, WebM, MKV or AVI</p>
+<button id="choose">＋ Choose video</button><input hidden type="file" id="file" accept=".mp4,.mov,.m4v,.webm,.mkv,.avi">
+</div>
+<video id="video" controls playsinline hidden></video><p id="previewError" hidden>Preview unavailable in this browser. You can still analyze the file.</p>
+</section>
+<section id="historySection"><div class="row"><h2>Analysis history</h2><small id="count"></small></div><div id="history"></div>
+<p>Videos and reports stay in <code>out\studio</code> until you remove the run folders.</p>
+</section></div>
+<div id="side"><aside id="downloader">
+<h2><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Video downloader</h2>
+<p id="sites">YouTube videos &amp; Shorts, Twitch clips &amp; VODs</p>
+<form id="download"><input id="link" type="url" required maxlength="2048" placeholder="Paste a video link" aria-label="Video URL" aria-describedby="sites feedback"><button id="fetch">Download</button></form>
+<small role="status" id="feedback"></small><div id="library"></div></aside>
+<aside id="settings"><h2>Analysis settings</h2>
+<label><div>Read on-screen text<small>Detect titles and subtitles</small></div><input type="checkbox" id="ocr" checked></label>
+<label><div>Audio &amp; speech<small>Separate tracks and transcribe speech</small></div><input type="checkbox" id="audio"></label>
+<label><div>AI shot prompts<small id="aiHelp">Requires a configured AI provider</small></div><input type="checkbox" id="ai" disabled></label>
+<button class="primary" disabled id="go">Analyze video &nbsp; →</button><small id="notice"></small>
+</aside>
+<aside hidden id="status"><h2 id="state"></h2><progress id="progress"></progress><p id="message" aria-live="polite"></p><p id="error"></p>
+<div class="actions" id="links"></div></aside></div>
+</div>
+<section hidden class="panel" id="shots"><h2>Shot timeline</h2><div id="timeline"></div><h3 id="shotTitle"></h3><p id="details"></p><button id="copy">Copy prompt</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), v=$('video'), drop=$('drop');
+let file, blob, current, busy=false, sending=false, shown='', promptText='', runs=[];
+function show(id,yes){$(id).hidden=!yes}
+function txt(id,s){$(id).textContent=s}
+function update(){
+ $('go').disabled=!file||busy||sending;
+ txt('notice',busy?'Another analysis is in progress.':[$('audio').checked?'First use downloads audio models.':'',$('ai').checked?'Media goes to your AI provider. Charges may apply.':''].join(' ').trim())
+}
+function preview(src){
+ if(blob) URL.revokeObjectURL(blob);
+ blob=src?.startsWith('blob:')?src:null;
+ show('previewError',false);show('video',!!src);show('drop',!src);
+ if(src)v.src=src;else{v.removeAttribute('src');v.load()}
+}
+v.onerror=()=>show('previewError',!!v.getAttribute('src'));
+function mode(result){
+ show('settings',!result);show('status',result);show('shots',false);
+ show('reset',!!file||result);$('links').replaceChildren();txt('error','');shown='';
+}
+function select(f){
+ if(sending)return;
+ current=null;file=f;mode(false);preview(f?.id?"/saved/"+f.id:f?URL.createObjectURL(f):null);
+ txt('title',f?f.name:'Video analysis');txt('sub',f?(f.size/1048576).toFixed(1)+' MB · Ready to analyze':'Break down a video into shots, camera moves and production techniques.');
+ $('ai').checked=false;update()
+}
+$('reset').onclick=()=>select(null);
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=e=>{if(e.target.files.length)select(e.target.files[0]);e.target.value=''};
+document.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+document.ondragleave=()=>drop.classList.remove('over');
+document.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)select(e.dataTransfer.files[0])};
+$('audio').onchange=$('ai').onchange=update;
+$('go').onclick=async()=>{
+ if($('ai').checked&&!confirm('Send media to your AI provider for this analysis? Provider fees may apply.'))return;
+ sending=true;update();txt('go','Saving video…');$('reset').disabled=true;
+ try{
+ const opts=new URLSearchParams(file.id?{saved:file.id}:{name:file.name});
+ for(const k of ['ocr','audio','ai']) opts.set(k,+$(k).checked);
+ const r=await fetch('/analyze?'+opts,{method:'POST',body:file.id?null:file,headers:{'X-Studio':'1'}});
+ const j=await r.json();if(!r.ok)throw Error(j.error);
+ openJob(j);
+ }catch(e){alert(e.message)}
+ finally{sending=false;$('reset').disabled=false;txt('go','Analyze video →');refresh()}
+};
+function openJob(j){
+ current=j.id;file=null;mode(true);preview('/files/'+j.id+'/'+j.file);
+ txt('title',j.name);txt('sub',new Date(j.time*1000).toLocaleString());render(j);window.scrollTo(0,0)
+}
+function render(j){
+ const running=j.state==='Running',p=j.progress||{};
+ show('progress',running);txt('state',running?'Analyzing video':j.state);
+ const stage={local:'Reading frames and detecting shots',survey:'Surveying video',cut_check:'Checking cuts',look:'Reviewing shots',finish:'Writing report'};
+ txt('message',running?(stage[p.step]||'Preparing video')+(p.total?' · '+p.done+' / '+p.total:'')+' · '+Math.max(0,Math.floor(Date.now()/1000-j.time))+'s':'');
+ txt('error',j.error||'');
+ if(j.state==='Complete'&&shown!==j.id){shown=j.id;results(j.id)}
+}
+async function results(id){
+ const base='/files/'+id+'/result/';
+ const b=await (await fetch(base+'breakdown.json')).json();
+ if(current!==id)return;
+ const shots=b.shots;
+ txt('message',shots.length+(shots.length===1?' shot · ':' shots · ')+Number(b.summary.duration).toFixed(1)+'s · '+b.summary.verdict);
+ for(const [name,path] of [['Open report ↗','report.html'],['Storyboard','storyboard.jpg?download'],['Markdown report','report.md?download'],['Data','breakdown.json?download']]){
+ const a=document.createElement('a');a.href=base+path;a.textContent=name;
+ if(path.includes('?'))a.download='';else{a.target='_blank';a.className='primary';a.rel='noopener'}
+ $('links').append(a)
+ }
+ const line=$('timeline');line.replaceChildren();show('shots',shots.length);
+ shots.forEach((s,i)=>{
+ const btn=document.createElement('button'),img=new Image();img.loading='lazy';img.src=base+'shots/'+s.id+'_first.jpg';img.alt='Shot '+(i+1);btn.append(img,'#'+(i+1)+' · '+s.start.toFixed(2)+'s');line.append(btn);
+ function focusShot(){
+ for(const el of line.children)el.classList.toggle('active',el===btn);
+ txt('shotTitle','Shot '+(i+1)+' · '+s.duration.toFixed(2)+'s · '+s.verdict);
+ const r=s.vlm?.replication||{};
+ promptText=r.video_prompt_en||r.video_prompt||s.replication?.video_prompt_en||'';
+ txt('details',promptText||s.replication?.note||'See report for shot details.');
+ show('copy',!!promptText);txt('copy','Copy prompt')
+ }
+ btn.onclick=()=>{v.currentTime=s.start;focusShot()};if(!i)focusShot()
+ })
+}
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(promptText);txt('copy','Copied')};
+async function refresh(){
+ try{
+ const data=await (await fetch('/jobs')).json();
+ busy=data.busy;$('ai').disabled=!data.ai;if(data.ai)txt('aiHelp','Use your configured provider');
+ runs=data.jobs;update();
+ const list=$('history');list.replaceChildren();txt('count',runs.length+' saved');
+ if(!runs.length){let p=document.createElement('p');p.className='empty';p.textContent='Your first analysis will appear here.';list.append(p)}
+ for(const j of runs){
+ const btn=document.createElement('button'),name=document.createElement('span'),info=document.createElement('small');
+ name.textContent=j.name;info.textContent=new Date(j.time*1000).toLocaleDateString()+' · '+j.state;
+ btn.append(name,info);btn.onclick=()=>{if(!sending)openJob(j)};list.append(btn);
+ if(current===j.id&&shown!==j.id)render(j)
+ }
+ }catch{txt('notice','Server unavailable. Restart Studio and reload.');if(current)txt('error','Connection lost. Restart Studio and reload.')}
+}
+refresh();setInterval(()=>{if(busy||current&&!shown)refresh()},1500)
+
+let timer, libraryKey='';
+async function post(path,body){
+ const r=await fetch(path,{method:'POST',headers:{'X-Studio':'1'},body});
+ const data=await r.json();if(!r.ok)throw Error(data.error);return data
+}
+async function downloads(){
+ clearTimeout(timer);
+ try{
+ const {items,current}=await (await fetch('/downloads')).json();
+ txt('feedback',current.message||'');$('fetch').disabled=!!current.busy;
+ txt('fetch',current.busy?'Working…':'Download');
+ if(current.busy)timer=setTimeout(downloads,1000);
+ const key=items.map(x=>x.id).join();
+ if(key===libraryKey)return;
+ libraryKey=key;$('library').replaceChildren();
+ for(const item of items){
+ const box=document.createElement('div'),name=document.createElement('div'),use=document.createElement('button'),save=document.createElement('a');
+ box.className='saved';name.textContent=name.title=item.name;
+ use.textContent='Use for analysis';use.onclick=()=>{select(item);$('title').scrollIntoView({block:'center'})};
+ save.textContent='Save MP4';save.href='/saved/'+item.id+'?download';save.download=item.name;
+ box.append(name,use,save);$('library').append(box)
+ }
+ }catch(e){txt('feedback','Connection lost. Reopen Studio.')}
+}
+$('download').onsubmit=async e=>{
+ e.preventDefault();$('fetch').disabled=true;
+ try{await post('/download',$('link').value.trim());$('link').value='';await downloads()}
+ catch(err){txt('feedback',err.message);$('fetch').disabled=false;$('link').focus()}
+};
+$('stop').onclick=async()=>{
+ if(!confirm('Stop the local server? You can reopen it with Start Studio.'))return;
+ try{await post('/stop');document.body.innerHTML='<main><h1>Studio stopped</h1><p>You can close this tab. Double-click Start Studio to return.</p></main>'}
+ catch(err){alert(err.message)}
+};
+downloads();
+</script></html>
